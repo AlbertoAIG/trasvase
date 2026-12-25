@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 3; // el mismo número que CACHE en sw.js
+const VERSION = 4; // el mismo número que CACHE en sw.js
 const $ = i => document.getElementById(i), cv = $('c'), g = cv.getContext('2d');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)'), oscuro = matchMedia('(prefers-color-scheme: dark)');
 const COLOR = [['rojo', '#e0302f'], ['naranja', '#ff8b1c'], ['amarillo', '#ffd42a'], ['lima', '#a2d92e'], ['verde', '#15803f'], ['turquesa', '#14bfb8'], ['celeste', '#7cc4ff'], ['azul', '#2348d6'], ['morado', '#8534cf'], ['rosa', '#ff86c4'], ['marrón', '#7b4425'], ['blanco', '#f8f1e4']];
@@ -7,7 +7,7 @@ const CLAROS = new Set([1, 2, 3, 5, 6, 9, 11]);
 
 /* ---------- Estado guardado ---------- */
 const CLAVE = 'trasvase:v1';
-let S = { max: 1, nivel: 1, sonido: true, numeros: false, forma: 'vial', partida: null };
+let S = { max: 1, nivel: 1, sonido: true, numeros: false, tapadas: false, forma: 'vial', partida: null };
 try { Object.assign(S, JSON.parse(localStorage.getItem(CLAVE))); } catch { /* sin guardado */ }
 const guardar = () => { S.partida = { t, oculto, hist, jugadas, extra }; try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* navegación privada */ } };
 
@@ -65,7 +65,7 @@ function colocar() {
   etiquetas(); pedir();
 }
 function etiquetas() {
-  [...$('tablero').children].forEach((b, i) => { const q = t[i]; b.setAttribute('aria-pressed', sel === i); b.setAttribute('aria-label', `Frasco ${i + 1}: ` + (q.length ? (hecho(q) ? 'completo, ' + COLOR[q[0]][0] : 'desde arriba, ' + q.map((c, k) => oculto[i][k] ? 'tapado' : COLOR[c][0]).reverse().join(', ')) : 'vacío')); });
+  [...$('tablero').children].forEach((b, i) => { const q = t[i]; b.setAttribute('aria-pressed', sel === i); b.setAttribute('aria-label', `Frasco ${i + 1}: ` + (q.length ? (hecho(q) ? 'completo, ' + COLOR[q[0]][0] : 'desde arriba, ' + q.map((c, k) => S.tapadas && oculto[i][k] ? 'tapado' : COLOR[c][0]).reverse().join(', ')) : 'vacío')); });
   $('cuenta').textContent = jugadas === 1 ? '1 jugada' : jugadas + ' jugadas';
   $('deshacer').disabled = !hist.length; $('extra').disabled = extra; $('reiniciar').disabled = !hist.length && !extra;
 }
@@ -111,7 +111,7 @@ function luz(x, y, u, capas) {
   const vis = capas.filter(q => !q.o); let tot = 0; vis.forEach(q => tot += q.v);
   vis.slice(0, 4).forEach((q, i) => { g.save(); g.translate(x + u * (.1 + i * .17), y + u * .13); g.scale(1, .17); const r = u * .78, G = g.createRadialGradient(0, 0, 0, 0, 0, r), c = COLOR[q.c][1]; G.addColorStop(0, c + 'a6'); G.addColorStop(1, c + '00'); g.globalAlpha = Math.min(1, q.v / tot + .25); g.fillStyle = G; g.fillRect(-r, -r, 2 * r, 2 * r); g.restore(); });
 }
-const capasDe = i => { const r = []; t[i].forEach((c, k) => { const o = !!oculto[i][k], u = r[r.length - 1]; if (u && u.c === c && u.o === o) u.v++; else r.push({ c, v: 1, o }); }); return r; };
+const capasDe = i => { const r = []; t[i].forEach((c, k) => { const o = S.tapadas && !!oculto[i][k], u = r[r.length - 1]; if (u && u.c === c && u.o === o) u.v++; else r.push({ c, v: 1, o }); }); return r; };
 const encima = (capas, c, v) => { if (v < .001) return capas; const u = capas[capas.length - 1]; if (u && u.c === c && !u.o) u.v += v; else capas.push({ c, v, o: false }); return capas; };
 
 function postura(A, ahora) { // fase del trasvase: ir, verter, volver
@@ -195,10 +195,11 @@ function victoria() {
 function empezar(n, de) {
   info = crear(n); S.nivel = n; const p = de || { t: info.t, oculto: info.oculto, hist: [], jugadas: 0, extra: false };
   ({ t, oculto, hist, jugadas, extra } = p); sel = -1; plan = pistaVer = null; cola = []; anims = []; fisica = []; gotas = []; cerrado = false;
-  $('nivel').textContent = 'Nivel ' + n; $('tipo').textContent = [info.dificil && 'Difícil', info.tapado && 'Capas tapadas'].filter(Boolean).join(' · ');
-  decir(n === 1 ? 'Toca un frasco y después otro para verter.' : n === 2 ? 'Solo se vierte sobre el mismo color o en un frasco vacío.' : n === 7 ? 'Cada capa tapada se descubre al quedar arriba.' : '');
+  $('nivel').textContent = 'Nivel ' + n; tipo();
+  decir(n === 1 ? 'Toca un frasco y después otro para verter.' : n === 2 ? 'Solo se vierte sobre el mismo color o en un frasco vacío.' : S.tapadas && info.tapado ? 'Cada capa tapada se descubre al quedar arriba.' : '');
   colocar(); guardar(); if (ganado(t)) victoria();
 }
+const tipo = () => $('tipo').textContent = [info.dificil && 'Difícil', S.tapadas && info.tapado && 'Capas tapadas'].filter(Boolean).join(' · ');
 const decir = s => $('aviso').textContent = s;
 $('deshacer').onclick = () => { if (cerrado) return; zanjar(); const m = hist.pop(); if (!m) return; const [i, j, n] = m; t[i] = t[i].concat(t[j].slice(-n)); oculto[i] = oculto[i].concat(Array(n).fill(false)); t[j] = t[j].slice(0, -n); oculto[j] = oculto[j].slice(0, -n); jugadas--; sel = -1; plan = pistaVer = null; decir(''); guardar(); etiquetas(); pedir(); };
 $('extra').onclick = () => { if (cerrado || extra) return; zanjar(); extra = true; t.push([]); oculto.push([]); plan = pistaVer = null; sel = -1; decir('Tienes un frasco vacío más.'); guardar(); colocar(); };
@@ -212,7 +213,8 @@ $('pista').onclick = () => {
 $('siguiente').onclick = () => $('fin').close();
 $('fin').addEventListener('close', () => { if (cerrado) empezar(S.nivel + 1); });
 document.querySelectorAll('.cerrar').forEach(b => b.onclick = () => b.closest('dialog').close());
-$('abrirAjustes').onclick = () => { $('sonido').checked = S.sonido; $('numeros').checked = S.numeros; formas(); $('ajustes').showModal(); };
+$('abrirAjustes').onclick = () => { $('sonido').checked = S.sonido; $('numeros').checked = S.numeros; $('tapadas').checked = S.tapadas; formas(); $('ajustes').showModal(); };
+$('tapadas').onchange = e => { S.tapadas = e.target.checked; guardar(); tipo(); etiquetas(); decir(''); pedir(); };
 $('sonido').onchange = e => { S.sonido = e.target.checked; guardar(); }; $('numeros').onchange = e => { S.numeros = e.target.checked; guardar(); pedir(); };
 function formas() { $('formas').replaceChildren(...Object.entries(FORMAS).map(([k, f]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.forma === k); b.innerHTML = `<svg viewBox="-.7 -3.15 1.4 3.3"><path d="${f.svg}"/></svg>${f.nombre}`; b.onclick = () => { zanjar(); S.forma = k; guardar(); formas(); colocar(); }; return b; })); }
 $('ir').onsubmit = e => { e.preventDefault(); const n = Math.min(9999, Math.floor(+$('irN').value)); if (!(n >= 1)) return; S.max = Math.max(S.max, n); $('niveles').close(); if (n !== S.nivel) empezar(n); };
