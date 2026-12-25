@@ -42,9 +42,10 @@
   <label class="fila"><span>Números en los colores<small>Para distinguirlos mejor</small></span><input type="checkbox" id="numeros" switch></label>
   <fieldset><legend>Forma de los frascos</legend><div id="formas"></div></fieldset>
   <button class="pri cerrar">Listo</button>
+  <p id="version"></p>
 </dialog>
 
-<dialog id="niveles" aria-labelledby="nvT"><h2 id="nvT">Niveles</h2><div id="lista"></div><button class="pri cerrar">Volver al juego</button></dialog>
+<dialog id="niveles" aria-labelledby="nvT"><h2 id="nvT">Niveles</h2><div id="lista"></div><form id="ir"><label for="irN">Ir a otro nivel<small>Por ejemplo, el que llevabas en otro dispositivo</small></label><input id="irN" type="number" inputmode="numeric" min="1" max="9999" required><button>Ir</button></form><button class="pri cerrar">Volver al juego</button></dialog>
 
 <script src="motor.js"></script>
 <script src="juego.js"></script>

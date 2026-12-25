@@ -1,4 +1,5 @@
 'use strict';
+const VERSION = 3; // el mismo número que CACHE en sw.js
 const $ = i => document.getElementById(i), cv = $('c'), g = cv.getContext('2d');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)'), oscuro = matchMedia('(prefers-color-scheme: dark)');
 const COLOR = [['rojo', '#e0302f'], ['naranja', '#ff8b1c'], ['amarillo', '#ffd42a'], ['lima', '#a2d92e'], ['verde', '#15803f'], ['turquesa', '#14bfb8'], ['celeste', '#7cc4ff'], ['azul', '#2348d6'], ['morado', '#8534cf'], ['rosa', '#ff86c4'], ['marrón', '#7b4425'], ['blanco', '#f8f1e4']];
@@ -214,7 +215,9 @@ document.querySelectorAll('.cerrar').forEach(b => b.onclick = () => b.closest('d
 $('abrirAjustes').onclick = () => { $('sonido').checked = S.sonido; $('numeros').checked = S.numeros; formas(); $('ajustes').showModal(); };
 $('sonido').onchange = e => { S.sonido = e.target.checked; guardar(); }; $('numeros').onchange = e => { S.numeros = e.target.checked; guardar(); pedir(); };
 function formas() { $('formas').replaceChildren(...Object.entries(FORMAS).map(([k, f]) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.forma === k); b.innerHTML = `<svg viewBox="-.7 -3.15 1.4 3.3"><path d="${f.svg}"/></svg>${f.nombre}`; b.onclick = () => { zanjar(); S.forma = k; guardar(); formas(); colocar(); }; return b; })); }
-$('abrirNiveles').onclick = () => { $('lista').replaceChildren(...Array.from({ length: S.max }, (_, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', 'Nivel ' + (i + 1)); if (i + 1 === S.nivel) b.setAttribute('aria-current', 'true'); b.onclick = () => { $('niveles').close(); if (i + 1 !== S.nivel) empezar(i + 1); }; return b; })); $('niveles').showModal(); const q = $('lista').querySelector('[aria-current]'); if (q) q.scrollIntoView({ block: 'center' }); };
+$('ir').onsubmit = e => { e.preventDefault(); const n = Math.min(9999, Math.floor(+$('irN').value)); if (!(n >= 1)) return; S.max = Math.max(S.max, n); $('niveles').close(); if (n !== S.nivel) empezar(n); };
+$('version').textContent = 'Versión ' + VERSION;
+$('abrirNiveles').onclick = () => { $('irN').value = ''; $('lista').replaceChildren(...Array.from({ length: S.max }, (_, i) => { const b = document.createElement('button'); b.textContent = i + 1; b.setAttribute('aria-label', 'Nivel ' + (i + 1)); if (i + 1 === S.nivel) b.setAttribute('aria-current', 'true'); b.onclick = () => { $('niveles').close(); if (i + 1 !== S.nivel) empezar(i + 1); }; return b; })); $('niveles').showModal(); const q = $('lista').querySelector('[aria-current]'); if (q) q.scrollIntoView({ block: 'center' }); };
 
 /* ---------- Sonido ---------- */
 let ac = null, ruido = null;
@@ -231,4 +234,5 @@ const acorde = gr => (gr ? [523, 659, 784, 1047] : [784, 1047]).forEach((f, i) =
 if (!cerrado) { t.forEach((_, i) => destapar(i)); guardar(); etiquetas(); }
 new ResizeObserver(() => colocar()).observe($('tablero')); addEventListener('resize', colocar);
 oscuro.addEventListener('change', pedir); document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(() => location.reload(), 1200)); // por si sw.js no pudo recargar
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { const f = () => document.hidden || r.update().catch(() => { }); f(); document.addEventListener('visibilitychange', f); }).catch(() => { }); /* serviceWorker */

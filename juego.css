@@ -47,3 +47,8 @@ fieldset{border:0;padding:0;margin-top:16px}legend{margin-bottom:8px;padding:0}
 #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;max-height:50dvh;overflow:auto;padding:3px}
 #lista button{min-height:52px;border-radius:14px;background:var(--linea);font-weight:600;font-variant-numeric:tabular-nums}
 #lista button[aria-current]{background:var(--pri);color:var(--priT)}
+#ir{display:flex;align-items:center;gap:8px;margin-top:16px}
+#ir label{flex:1}#ir small{display:block;color:var(--suave);font-size:.875rem}
+#ir input{width:76px;height:48px;border:2px solid var(--linea);border-radius:14px;background:none;color:inherit;font:inherit;text-align:center;-webkit-user-select:text;user-select:text}
+#ir button{min-width:52px;height:48px;border-radius:14px;background:var(--linea);font-weight:700}
+#version{margin-top:12px;text-align:center;color:var(--suave);font-size:.875rem}
