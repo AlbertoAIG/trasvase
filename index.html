@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trasvase</title>
+<meta name="description" content="Ordena los líquidos hasta que cada frasco tenga un solo color. Niveles sin fin, sin anuncios y también sin conexión.">
+<meta name="theme-color" content="#d5e3e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f232b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trasvase">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="juego.css">
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main id="app">
+  <header>
+    <h1><button id="abrirNiveles"><span id="nivel">Nivel 1</span><small id="tipo"></small></button></h1>
+    <p id="cuenta" aria-live="off"></p>
+    <button id="abrirAjustes" class="red" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  </header>
+  <div id="tablero" role="group" aria-label="Frascos"></div>
+  <p id="aviso" role="status"></p>
+  <nav aria-label="Ayudas">
+    <button id="deshacer"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 010 11H9"/></svg><span>Deshacer</span></button>
+    <button id="pista"><svg viewBox="0 0 24 24"><path d="M12 3a6.500 6.500 0 00-4 11.600c.8.7 1 1.400 1 2.400h6c0-1 .2-1.700 1-2.400A6.500 6.500 0 0012 3zM9.500 20.500h5"/></svg><span>Pista</span></button>
+    <button id="extra"><svg viewBox="0 0 24 24"><path d="M5 4h7M6 4v13a2.500 2.500 0 005 0V4M18 9v7M14.500 12.500h7"/></svg><span>Un frasco</span></button>
+    <button id="reiniciar"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 11-2.300-5.400M19.500 3.500v4h-4"/></svg><span>Reiniciar</span></button>
+  </nav>
+</main>
+
+<dialog id="fin" aria-labelledby="finT"><h2 id="finT"></h2><p id="finP"></p><button id="siguiente" class="pri">Siguiente nivel</button></dialog>
+
+<dialog id="ajustes" aria-labelledby="ajT">
+  <h2 id="ajT">Ajustes</h2>
+  <label class="fila"><span>Sonido</span><input type="checkbox" id="sonido" switch></label>
+  <label class="fila"><span>Números en los colores<small>Para distinguirlos mejor</small></span><input type="checkbox" id="numeros" switch></label>
+  <fieldset><legend>Forma de los frascos</legend><div id="formas"></div></fieldset>
+  <button class="pri cerrar">Listo</button>
+</dialog>
+
+<dialog id="niveles" aria-labelledby="nvT"><h2 id="nvT">Niveles</h2><div id="lista"></div><button class="pri cerrar">Volver al juego</button></dialog>
+
+<script src="motor.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>
