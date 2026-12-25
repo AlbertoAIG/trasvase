@@ -1,5 +1,5 @@
 // Guarda el juego entero para jugar sin conexión. Al cambiar cualquier archivo, sube el número de CACHE.
-const CACHE = 'trasvase-4', ARCHIVOS = ['./', 'index.html', 'juego.css', 'motor.js', 'juego.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'trasvase-5', ARCHIVOS = ['./', 'index.html', 'juego.css', 'motor.js', 'juego.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const viejas = (await caches.keys()).filter(n => n.startsWith('trasvase-') && n !== CACHE);
