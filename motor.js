@@ -51,7 +51,7 @@ function crear(n) {
     const t = cols.map((_, i) => u.slice(i * CAP, i * CAP + CAP));
     if (t.some(b => tramo(b) >= 3)) continue;
     for (let i = 0; i < f.vacios; i++) t.push([]);
-    if (resolver(t, 20000)) return { ...f, t, oculto: t.map(b => b.map((_, i) => f.tapado && i < b.length - 1)) };
+    if (resolver(t, 20000)) return { ...f, t, oculto: t.map(b => b.map((_, i) => f.tapado && i < b.length - tramo(b))) };
   }
 }
 if (typeof module !== 'undefined') module.exports = { CAP, tramo, hecho, cabe, ganado, resolver, crear, utiles };

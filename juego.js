@@ -1,8 +1,8 @@
 'use strict';
 const $ = i => document.getElementById(i), cv = $('c'), g = cv.getContext('2d');
 const quieto = matchMedia('(prefers-reduced-motion: reduce)'), oscuro = matchMedia('(prefers-color-scheme: dark)');
-const COLOR = [['rojo', '#e0302f'], ['naranja', '#ff8b1c'], ['amarillo', '#ffd42a'], ['lima', '#a2d92e'], ['verde', '#15803f'], ['turquesa', '#14bfb8'], ['celeste', '#7cc4ff'], ['azul', '#2348d6'], ['morado', '#8534cf'], ['rosa', '#ff86c4'], ['marrón', '#7b4425'], ['negro', '#29313d']];
-const CLAROS = new Set([1, 2, 3, 5, 6, 9]);
+const COLOR = [['rojo', '#e0302f'], ['naranja', '#ff8b1c'], ['amarillo', '#ffd42a'], ['lima', '#a2d92e'], ['verde', '#15803f'], ['turquesa', '#14bfb8'], ['celeste', '#7cc4ff'], ['azul', '#2348d6'], ['morado', '#8534cf'], ['rosa', '#ff86c4'], ['marrón', '#7b4425'], ['blanco', '#f8f1e4']];
+const CLAROS = new Set([1, 2, 3, 5, 6, 9, 11]);
 
 /* ---------- Estado guardado ---------- */
 const CLAVE = 'trasvase:v1';
@@ -84,10 +84,11 @@ function liquido(f, capas, a, inc, onda, T) { // a = giro del frasco, inc = incl
     g.beginPath(); g.moveTo(-4, y0 + .02); g.lineTo(4, y0 + .02);
     if (ult && onda > .002) for (let x = 40; x >= -40; x--) g.lineTo(x / 10, y + Math.sin(x * .9 + T / 55) * onda); else { g.lineTo(4, y); g.lineTo(-4, y); }
     g.fill();
+    if (q.o) { g.save(); g.clip(); g.strokeStyle = '#ffffff1f'; g.lineWidth = .09; g.beginPath(); for (let x = -5; x < 5; x += .26) { g.moveTo(x, 0); g.lineTo(x + 3.2, -3.2); } g.stroke(); g.restore(); }
     if (ult) { g.fillStyle = '#ffffff55'; g.fillRect(-4, y, 8, .05); }
     if (Math.abs(a) < .01 && q.v > .6 && (q.o || S.numeros)) for (let k = 0; k < Math.round(q.v); k++) {
       const m = (altura(f, 0, v - q.v + k) + altura(f, 0, v - q.v + k + 1)) / 2;
-      g.fillStyle = q.o ? '#ffffffd9' : CLAROS.has(q.c) ? '#10262ecc' : '#ffffffe6'; g.font = '700 .4px ui-rounded,system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.o ? '?' : q.c + 1, 0, m);
+      g.fillStyle = q.o ? '#ffffffd9' : CLAROS.has(q.c) ? '#10262ecc' : '#ffffffe6'; g.save(); g.translate(0, m); g.scale(.01, .01); g.font = '700 40px ui-rounded,system-ui,sans-serif'; g.textAlign = 'center'; g.fillText(q.o ? '?' : q.c + 1, 0, 14); g.restore();
     }
     y0 = y;
   });
@@ -175,7 +176,7 @@ function verter(i, j) {
   const xi = L.pos[i][0], xj = L.pos[j][0], dir = Math.abs(xi - xj) < 4 ? (xj > innerWidth / 2 ? 1 : -1) : xi < xj ? 1 : -1, k = quieto.matches ? .5 : 1;
   const A = { i, j, n, c, v0, dir, t0: performance.now(), d: { ir: 260 * k, ver: (150 + 130 * n) * k, vol: 260 * k } }; anims.push(A); chorro(A); guardar(); pedir();
 }
-function destapar(i) { const b = t[i], o = oculto[i]; if (!b.length || !o[o.length - 1]) return; const n = tramo(b); for (let k = 1; k <= n; k++) if (k === 1 || o[b.length - k]) o[b.length - k] = false; }
+function destapar(i) { const b = t[i], o = oculto[i]; for (let k = tramo(b); k > 0; k--) o[b.length - k] = false; }
 function cerrar(A) {
   destapar(A.i); if (fisica[A.i]) fisica[A.i].x = null;
   if (hecho(t[A.j])) { const [x, y] = L.pos[A.j]; salpicar(x, y - FORMAS[S.forma].alto * L.u, COLOR[A.c][1], 12); acorde(false); }
@@ -227,7 +228,7 @@ const acorde = gr => (gr ? [523, 659, 784, 1047] : [784, 1047]).forEach((f, i) =
 
 /* ---------- Arranque ---------- */
 { const p = S.partida, bien = p && Array.isArray(p.t) && p.t.length && Array.isArray(p.oculto) && p.oculto.length === p.t.length; empezar(Math.max(1, S.nivel | 0), bien ? p : null); }
-if (!cerrado) t.forEach((_, i) => destapar(i));
+if (!cerrado) { t.forEach((_, i) => destapar(i)); guardar(); etiquetas(); }
 new ResizeObserver(() => colocar()).observe($('tablero')); addEventListener('resize', colocar);
 oscuro.addEventListener('change', pedir); document.addEventListener('visibilitychange', () => { if (!document.hidden) pedir(); });
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
